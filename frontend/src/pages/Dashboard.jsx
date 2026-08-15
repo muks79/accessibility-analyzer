@@ -7,7 +7,7 @@ import HistoryList from "../components/HistoryList";
 import { fetchScans, fetchScanById, createScan } from "../api/scans";
 import { MOCK_SCAN, MOCK_HISTORY } from "../api/mockData";
 
-export default function Dashboard() {
+export default function Dashboard({ user, onLogout }) {
   const [scans, setScans] = useState(MOCK_HISTORY);
   const [activeScan, setActiveScan] = useState(MOCK_SCAN);
   const [loading, setLoading] = useState(false);
@@ -16,12 +16,16 @@ export default function Dashboard() {
   useEffect(() => {
     fetchScans()
       .then((data) => {
-        if (Array.isArray(data) && data.length) {
-          setScans(data);
-          setUsingMock(false);
+        if (Array.isArray(data)) {
+          if (data.length) {
+            setScans(data);
+            setActiveScan(null);
+          }
+          setUsingMock(data.length === 0 ? true : false);
         }
       })
       .catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   async function handleScan(url) {
@@ -35,7 +39,7 @@ export default function Dashboard() {
         ...prev,
       ]);
     } catch (err) {
-      alert("Could not reach the backend. Is your Express server running on port 5000?");
+      alert("Could not run scan. Check that your backend is running and you're logged in.");
     } finally {
       setLoading(false);
     }
@@ -54,27 +58,48 @@ export default function Dashboard() {
   return (
     <div style={{ padding: "40px 24px" }}>
       <div style={{ maxWidth: 880, margin: "0 auto" }}>
-        <header style={{ marginBottom: 32 }}>
-          <div
-            style={{
-              fontFamily: "'JetBrains Mono', monospace",
-              fontSize: 12,
-              letterSpacing: 1,
-              color: "#8A8778",
-              textTransform: "uppercase",
-              marginBottom: 6,
-            }}
-          >
-            Audit report
+        <header style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 32 }}>
+          <div>
+            <div
+              style={{
+                fontFamily: "'JetBrains Mono', monospace",
+                fontSize: 12,
+                letterSpacing: 1,
+                color: "#8A8778",
+                textTransform: "uppercase",
+                marginBottom: 6,
+              }}
+            >
+              Audit report
+            </div>
+            <h1 style={{ fontFamily: "'Archivo', sans-serif", fontWeight: 700, fontSize: 28, margin: 0 }}>
+              Accessibility scanner
+            </h1>
+            {usingMock && (
+              <p style={{ fontSize: 13, color: "#8A8778", marginTop: 8 }}>
+                Showing sample data — run a scan below to see real results.
+              </p>
+            )}
           </div>
-          <h1 style={{ fontFamily: "'Archivo', sans-serif", fontWeight: 700, fontSize: 28, margin: 0 }}>
-            Accessibility scanner
-          </h1>
-          {usingMock && (
-            <p style={{ fontSize: 13, color: "#8A8778", marginTop: 8 }}>
-              Showing sample data — connect your Express API to see real scans.
-            </p>
-          )}
+
+          <div style={{ textAlign: "right" }}>
+            <div style={{ fontSize: 13, color: "#5C5A52", marginBottom: 6 }}>{user?.email}</div>
+            <button
+              onClick={onLogout}
+              style={{
+                fontFamily: "'JetBrains Mono', monospace",
+                fontSize: 12,
+                background: "none",
+                border: "1px solid #C9C6B8",
+                borderRadius: 4,
+                padding: "6px 12px",
+                cursor: "pointer",
+                color: "#5C5A52",
+              }}
+            >
+              Log out
+            </button>
+          </div>
         </header>
 
         <ScanForm onScan={handleScan} loading={loading} />
@@ -102,6 +127,11 @@ export default function Dashboard() {
                     <ViolationRow key={i} violation={v} />
                   ))}
                 </div>
+              </div>
+            )}
+            {!activeScan && !usingMock && (
+              <div style={{ color: "#8A8778", fontSize: 14, padding: 24 }}>
+                Select a scan from the list, or run a new one above.
               </div>
             )}
           </div>

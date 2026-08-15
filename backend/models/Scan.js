@@ -1,9 +1,10 @@
+// backend/models/Scan.js
 const mongoose = require("mongoose");
 
 const violationSchema = new mongoose.Schema(
   {
     id: String,
-    impact: String, // "critical" | "serious" | "moderate" | "minor"
+    impact: String,
     description: String,
     help: String,
     helpUrl: String,
@@ -14,6 +15,7 @@ const violationSchema = new mongoose.Schema(
 
 const scanSchema = new mongoose.Schema(
   {
+    user: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true }, // NEW
     url: { type: String, required: true },
     score: { type: Number, default: null },
     violations: [violationSchema],

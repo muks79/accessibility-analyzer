@@ -1,3 +1,4 @@
+// backend/controllers/scan.controller.js
 const puppeteer = require("puppeteer");
 const { AxePuppeteer } = require("@axe-core/puppeteer");
 const Scan = require("../models/Scan");
@@ -29,6 +30,7 @@ exports.runScan = async (req, res) => {
     const score = computeScore(results.violations);
 
     const scan = await Scan.create({
+      user: req.userId, // NEW — comes from auth middleware
       url,
       violations: results.violations,
       score,
@@ -38,6 +40,7 @@ exports.runScan = async (req, res) => {
     res.status(201).json(scan);
   } catch (err) {
     const failedScan = await Scan.create({
+      user: req.userId,
       url,
       status: "failed",
       error: err.message,
@@ -49,14 +52,14 @@ exports.runScan = async (req, res) => {
 };
 
 exports.listScans = async (req, res) => {
-  const scans = await Scan.find()
+  const scans = await Scan.find({ user: req.userId }) // NEW — only this user's scans
     .sort({ createdAt: -1 })
     .select("url score status createdAt");
   res.json(scans);
 };
 
 exports.getScan = async (req, res) => {
-  const scan = await Scan.findById(req.params.id);
+  const scan = await Scan.findOne({ _id: req.params.id, user: req.userId }); // NEW
   if (!scan) return res.status(404).json({ message: "Not found" });
   res.json(scan);
 };
