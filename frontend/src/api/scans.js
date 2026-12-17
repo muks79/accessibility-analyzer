@@ -28,3 +28,11 @@ export async function createScan(url) {
   if (!res.ok) throw new Error("Failed to run scan");
   return res.json();
 }
+
+export async function fetchHistoryForUrl(url) {
+  const res = await fetch(`${API_BASE}/history?url=${encodeURIComponent(url)}`, {
+    headers: { ...authHeaders() },
+  });
+  if (!res.ok) throw new Error("Failed to fetch history");
+  return res.json();
+}

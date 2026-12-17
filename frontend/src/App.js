@@ -20,7 +20,7 @@ function App() {
     setUser(null);
   }
 
-  if (!checked) return null; // avoid flashing the login page for a split second
+  if (!checked) return null;
 
   if (!user) {
     return <Auth onAuthed={(u) => setUser(u)} />;

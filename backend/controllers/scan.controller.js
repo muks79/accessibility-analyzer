@@ -1,4 +1,3 @@
-// backend/controllers/scan.controller.js
 const puppeteer = require("puppeteer");
 const { AxePuppeteer } = require("@axe-core/puppeteer");
 const Scan = require("../models/Scan");
@@ -30,7 +29,7 @@ exports.runScan = async (req, res) => {
     const score = computeScore(results.violations);
 
     const scan = await Scan.create({
-      user: req.userId, // NEW — comes from auth middleware
+      user: req.userId,
       url,
       violations: results.violations,
       score,
@@ -52,14 +51,26 @@ exports.runScan = async (req, res) => {
 };
 
 exports.listScans = async (req, res) => {
-  const scans = await Scan.find({ user: req.userId }) // NEW — only this user's scans
+  const scans = await Scan.find({ user: req.userId })
     .sort({ createdAt: -1 })
     .select("url score status createdAt");
   res.json(scans);
 };
 
 exports.getScan = async (req, res) => {
-  const scan = await Scan.findOne({ _id: req.params.id, user: req.userId }); // NEW
+  const scan = await Scan.findOne({ _id: req.params.id, user: req.userId });
   if (!scan) return res.status(404).json({ message: "Not found" });
   res.json(scan);
+};
+
+// All completed scans for one URL, oldest first (for the trend chart)
+exports.getHistoryForUrl = async (req, res) => {
+  const { url } = req.query;
+  if (!url) return res.status(400).json({ message: "url query param is required" });
+
+  const scans = await Scan.find({ user: req.userId, url, status: "completed" })
+    .sort({ createdAt: 1 })
+    .select("score createdAt");
+
+  res.json(scans);
 };

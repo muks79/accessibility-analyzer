@@ -2,8 +2,19 @@ import { useState } from "react";
 import { registerUser, loginUser } from "../api/auth";
 import { saveAuth } from "../api/authStorage";
 
+const inputStyle = {
+  width: "100%",
+  fontSize: 14,
+  padding: "10px 12px",
+  border: "1px solid #C9C6B8",
+  borderRadius: 4,
+  marginBottom: 16,
+  outline: "none",
+  boxSizing: "border-box",
+};
+
 export default function Auth({ onAuthed }) {
-  const [mode, setMode] = useState("login"); // "login" | "register"
+  const [mode, setMode] = useState("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -45,22 +56,7 @@ export default function Auth({ onAuthed }) {
 
         <form onSubmit={handleSubmit}>
           <label style={{ display: "block", fontSize: 12, color: "#5C5A52", marginBottom: 4 }}>Email</label>
-          <input
-            type="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            style={{
-              width: "100%",
-              fontSize: 14,
-              padding: "10px 12px",
-              border: "1px solid #C9C6B8",
-              borderRadius: 4,
-              marginBottom: 16,
-              outline: "none",
-              boxSizing: "border-box",
-            }}
-          />
+          <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} style={inputStyle} />
 
           <label style={{ display: "block", fontSize: 12, color: "#5C5A52", marginBottom: 4 }}>Password</label>
           <input
@@ -69,21 +65,10 @@ export default function Auth({ onAuthed }) {
             minLength={6}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            style={{
-              width: "100%",
-              fontSize: 14,
-              padding: "10px 12px",
-              border: "1px solid #C9C6B8",
-              borderRadius: 4,
-              marginBottom: 16,
-              outline: "none",
-              boxSizing: "border-box",
-            }}
+            style={inputStyle}
           />
 
-          {error && (
-            <div style={{ fontSize: 13, color: "#B3261E", marginBottom: 16 }}>{error}</div>
-          )}
+          {error && <div style={{ fontSize: 13, color: "#B3261E", marginBottom: 16 }}>{error}</div>}
 
           <button
             type="submit"

@@ -4,12 +4,14 @@ import ScoreDial from "../components/ScoreDial";
 import SeverityGauge from "../components/SeverityGauge";
 import ViolationRow from "../components/ViolationRow";
 import HistoryList from "../components/HistoryList";
-import { fetchScans, fetchScanById, createScan } from "../api/scans";
+import TrendChart from "../components/TrendChart";
+import { fetchScans, fetchScanById, createScan, fetchHistoryForUrl } from "../api/scans";
 import { MOCK_SCAN, MOCK_HISTORY } from "../api/mockData";
 
 export default function Dashboard({ user, onLogout }) {
   const [scans, setScans] = useState(MOCK_HISTORY);
   const [activeScan, setActiveScan] = useState(MOCK_SCAN);
+  const [urlHistory, setUrlHistory] = useState([]);
   const [loading, setLoading] = useState(false);
   const [usingMock, setUsingMock] = useState(true);
 
@@ -21,12 +23,21 @@ export default function Dashboard({ user, onLogout }) {
             setScans(data);
             setActiveScan(null);
           }
-          setUsingMock(data.length === 0 ? true : false);
+          setUsingMock(data.length === 0);
         }
       })
       .catch(() => {});
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    if (!activeScan || usingMock) {
+      setUrlHistory([]);
+      return;
+    }
+    fetchHistoryForUrl(activeScan.url)
+      .then(setUrlHistory)
+      .catch(() => setUrlHistory([]));
+  }, [activeScan, usingMock]);
 
   async function handleScan(url) {
     setLoading(true);
@@ -119,6 +130,8 @@ export default function Dashboard({ user, onLogout }) {
                   </div>
                   <ScoreDial score={activeScan.score} />
                 </div>
+
+                <TrendChart history={urlHistory} />
 
                 <SeverityGauge violations={activeScan.violations} />
 

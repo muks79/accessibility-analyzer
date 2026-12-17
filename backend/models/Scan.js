@@ -1,4 +1,3 @@
-// backend/models/Scan.js
 const mongoose = require("mongoose");
 
 const violationSchema = new mongoose.Schema(
@@ -10,23 +9,19 @@ const violationSchema = new mongoose.Schema(
     helpUrl: String,
     nodes: [{ html: String, target: [String] }],
   },
-  { _id: false },
+  { _id: false }
 );
 
 const scanSchema = new mongoose.Schema(
   {
-    user: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true }, // NEW
+    user: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
     url: { type: String, required: true },
     score: { type: Number, default: null },
     violations: [violationSchema],
-    status: {
-      type: String,
-      enum: ["completed", "failed"],
-      default: "completed",
-    },
+    status: { type: String, enum: ["completed", "failed"], default: "completed" },
     error: { type: String, default: null },
   },
-  { timestamps: true },
+  { timestamps: true }
 );
 
 module.exports = mongoose.model("Scan", scanSchema);

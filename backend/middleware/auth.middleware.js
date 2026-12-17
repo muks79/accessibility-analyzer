@@ -1,4 +1,3 @@
-// backend/middleware/auth.middleware.js
 const jwt = require("jsonwebtoken");
 
 module.exports = function requireAuth(req, res, next) {
